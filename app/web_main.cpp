@@ -189,7 +189,17 @@ EMSCRIPTEN_KEEPALIVE void asn1viz_resize(double w, double h, double cssW, double
         if (app->shell) app->shell->resize(static_cast<int32_t>(w), static_cast<int32_t>(h));
         else app->engine->resize(static_cast<int32_t>(w), static_cast<int32_t>(h));
         fitPointer();
-        if (app->shell) app->shell->home();  // frame the view for the new shape (a phone turned)
+        if (app->shell) {
+            app->shell->home();  // frame the view for the new shape (a phone turned)
+            // Setting the canvas's size clears it, and the page calls this
+            // from a ResizeObserver, which runs after the frame's
+            // requestAnimationFrame callbacks: without a draw here the
+            // browser shows the cleared (black) canvas for a frame. On a phone
+            // the canvas follows the panel under it, whose text re-wraps as
+            // the compilation replay plays, so that was several times a second.
+            app->shell->frame();
+            app->engine->present();
+        }
     } catch (const std::exception& ex) {
         std::fprintf(stderr, "asn1-viz: resize: %s\n", ex.what());
     }
