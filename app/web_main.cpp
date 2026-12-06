@@ -57,6 +57,7 @@ struct App {
     bool compact = false;
     double cssW = 0, cssH = 0;  // the canvas in CSS pixels (the page's coordinates)
     double winW = 0, winH = 0;  // SDL's window size (its pointer coordinates)
+    double framedCssW = 0;      // the canvas width (CSS pixels) the last resize framed the view for
     std::string status;
 };
 
@@ -189,8 +190,18 @@ EMSCRIPTEN_KEEPALIVE void asn1viz_resize(double w, double h, double cssW, double
         if (app->shell) app->shell->resize(static_cast<int32_t>(w), static_cast<int32_t>(h));
         else app->engine->resize(static_cast<int32_t>(w), static_cast<int32_t>(h));
         fitPointer();
+        // Frame the view again only when the canvas's width changes (a phone
+        // turned, a window resized): not when only its height does. On a
+        // phone the canvas's height follows the sheet under it, whose text
+        // re-wraps every 200 ms while the compilation replay plays, and a
+        // selection changes it too; re-homing then reset the camera several
+        // times a second. A height change keeps the vertical field of view, so
+        // what is framed keeps its height on screen and its sides gain or lose
+        // margin; H (or Home) frames it for the current shape.
+        const bool reframe = cssW != app->framedCssW;
+        app->framedCssW = cssW;
         if (app->shell) {
-            app->shell->home();  // frame the view for the new shape (a phone turned)
+            if (reframe) app->shell->home();
             // Setting the canvas's size clears it, and the page calls this
             // from a ResizeObserver, which runs after the frame's
             // requestAnimationFrame callbacks: without a draw here the
@@ -254,6 +265,13 @@ EMSCRIPTEN_KEEPALIVE const char* asn1viz_status() {
     if (const auto* v = app->scene ? replayOf(*app->scene) : nullptr) {
         o += ",\"replay\":";
         o += v->statusJson();
+    }
+    if (app->shell) {  // for the browser smoke: is the camera where the viewer left it?
+        const OrbitCamera& c = app->shell->camera();
+        char cam[96];
+        std::snprintf(cam, sizeof cam, ",\"camera\":{\"distance\":%.3f,\"yaw\":%.3f}", static_cast<double>(c.distance),
+                      static_cast<double>(c.yawDeg));
+        o += cam;
     }
     o += ",\"panel\":[";
     if (app->scene) {
