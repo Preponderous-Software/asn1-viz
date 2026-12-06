@@ -1,0 +1,9 @@
+# Where each vendored Strata web file comes from; web/strata-kit/update.sh fetches them
+# and `web/strata-kit/update.sh --check` checks them.
+# <path from repo root>              <source: strata:<path> at PIN, or <owner>/<repo>@<sha>:<path>>
+web/strata-kit/strata-loader.js      strata:web/kit/strata-loader.js
+web/strata-kit/LICENSE               strata:LICENSE
+# The vendoring script itself (Strata's web/kit/, strata#139), pinned on its own
+# until a Strata release carries it; a later pin move to such a release re-pins it
+# to strata: when it is unchanged there.
+web/strata-kit/update.sh             Preponderous-Software/strata@75694929d52f063e96753de5bddec32f2835e8be:web/kit/update.sh

@@ -400,7 +400,9 @@ numbers, as headless Chromium draws on the CPU.
 
 The page loads behind the Strata web kit's loading shell
 (`web/strata-kit/strata-loader.js`, vendored from Strata at the commit in
-`web/strata-kit/PIN`; `web/strata-kit/update.sh <sha>` re-vendors it). It shows
+`web/strata-kit/PIN`; `web/strata-kit/update.sh <tag or sha>` moves the pin and re-vendors
+the files listed in `web/strata-kit/SOURCES`, and a weekly workflow, `strata-bump.yml`, does
+that for each Strata release in an auto-merging pull request). It shows
 the trailer's first frame (the one on <https://danielstephenson.dev/play>) as a blurred backdrop and real progress with the size ("0.5 of 1.3 MB"). The loader streams
 the `.wasm` and hands its bytes to the engine, so nothing downloads twice. If
 asn1-viz can't run (no WebGL 2, the renderer fails, the engine stops, a lost
