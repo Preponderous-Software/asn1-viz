@@ -33,7 +33,7 @@ in this repository: each is fetched at a pinned commit at build time.
 ## Strata (MIT)
 
 - Source: <https://github.com/Preponderous-Software/strata>, pinned in
-  [`strata.ref`](strata.ref) (the v0.4.0 release).
+  [`strata.ref`](strata.ref) (the v0.13.2 release).
 - Licence: MIT. Copyright (c) 2026 Daniel McCoy Stephenson.
 - Used for: rendering, picking and screenshots. Strata in turn fetches SDL3
   (zlib licence) and glad (MIT / public domain for generated code).

@@ -494,7 +494,7 @@ reads the prebuilt files in `datasets/`.
 | File | What | Bump |
 |---|---|---|
 | [`asn1c.ref`](asn1c.ref) | the `dmccoystephenson/asn1c` commit (on `vlm_master`) used to generate code and build `libasn1*` | a deliberate PR; CI reruns every dataset's self-test |
-| [`strata.ref`](strata.ref) | the Strata commit (v0.4.0, ABI 1.8) | a deliberate PR |
+| [`strata.ref`](strata.ref) | the Strata commit (v0.13.2, ABI 1.21) | a deliberate PR |
 
 Local checkouts replace either download:
 `-DFETCHCONTENT_SOURCE_DIR_ASN1C=<path>` (an unconfigured tree) and
