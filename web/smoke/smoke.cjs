@@ -250,15 +250,18 @@ const expected = [
   // with a capped device pixel ratio (3, capped at 2) are not CSS pixels: a
   // wrong scale picks a block up and to the left, or nothing. Re-opening the
   // demo before each probe selects Msg.period with the camera homed, so every
-  // probe sees the same layout (opening frames the view; a resize of the
-  // canvas's height alone, as the phone's sheet follows the selection, does
-  // not). Only points well inside a block are used:
-  // the direct pick must agree 2 CSS pixels either way, so touch rounding at a
-  // block's edge cannot fail the check.
+  // probe sees the same layout. Opening frames the view for the canvas as it is
+  // then, while on a phone the sheet (so the canvas's height) still shows the
+  // previous selection, and a height-only resize keeps the camera: so once the
+  // sheet shows Msg.period, Home frames the view for that shape. Only points
+  // well inside a block are used: the direct pick must agree 2 CSS pixels
+  // either way, so touch rounding at a block's edge cannot fail the check.
   const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
   const reopen = async () => {
     await page.evaluate(() => window.asn1viz.open(2));
     await page.waitForTimeout(400);
+    await page.evaluate(() => window.asn1viz.key(74));  // Home
+    await page.waitForTimeout(100);
     return canvas.boundingBox();
   };
   const pickDirect = (x, y) => page.evaluate(([px, py]) => {
