@@ -411,7 +411,9 @@ losing the live view (not in automated browsers or `?bench` runs).
 `web/strata-boot.js` bridges this classic (non-`MODULARIZE`) build to the
 loader: emcc's script tag sits inert in `<template id="strata-glue">`, the
 bridge starts it, and the engine waits in `Module.instantiateWasm` for the
-loader's bytes. After each link, `web/strata_page.cmake` puts the loader and
+loader's bytes, or for the module the loader compiled while they arrived
+(Strata v0.10.0+, when the `.wasm` is served as `application/wasm`). The bridge
+is orrery's (orrery#58, `88d90ec`). After each link, `web/strata_page.cmake` puts the loader and
 the bridge inline in the page (so the shell adds no files to the site) and stamps the download's size on the
 template, because the arcade compresses on the fly and sends no
 `Content-Length`.
@@ -494,7 +496,7 @@ reads the prebuilt files in `datasets/`.
 | File | What | Bump |
 |---|---|---|
 | [`asn1c.ref`](asn1c.ref) | the `dmccoystephenson/asn1c` commit (on `vlm_master`) used to generate code and build `libasn1*` | a deliberate PR; CI reruns every dataset's self-test |
-| [`strata.ref`](strata.ref) | the Strata commit (v0.4.0, ABI 1.8) | a deliberate PR |
+| [`strata.ref`](strata.ref) | the Strata commit (v0.13.2, ABI 1.21) | a deliberate PR |
 
 Local checkouts replace either download:
 `-DFETCHCONTENT_SOURCE_DIR_ASN1C=<path>` (an unconfigured tree) and
