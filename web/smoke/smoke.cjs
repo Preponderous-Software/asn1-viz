@@ -142,12 +142,26 @@ const expected = [
   {
     await page.locator('[data-set="5"]').click();
     await page.waitForTimeout(300);
-    const r0 = (await status()).replay;
+    // The camera stays where the viewer left it while the replay plays: on a
+    // phone the canvas's height follows the sheet under it, which re-wraps as
+    // the replay's text changes, and that must not frame the view again.
+    await page.evaluate(() => {
+      window.__stageResizes = 0;
+      new ResizeObserver(() => { window.__stageResizes++; }).observe(document.getElementById('stage'));
+      window.asn1viz.zoom(0.8);
+    });
+    const s0 = await status();
+    const r0 = s0.replay;
     await page.waitForTimeout(1500);
-    const r1 = (await status()).replay;
+    const s1 = await status();
+    const r1 = s1.replay;
     if (!r0 || !r1) await fail('the compilation view reports no replay state');
     console.log(`compile: ${r0.steps} steps, ${r0.stage} ${r0.pos} -> ${r1.stage} ${r1.pos}, playing ${r1.playing}`);
     if (!(r1.pos > r0.pos) || !r1.playing) await fail('the compilation replay is not playing');
+    const resizes = await page.evaluate(() => window.__stageResizes - 1);  // the first call reports the size it found
+    console.log(`camera while the replay played: distance ${s0.camera.distance} -> ${s1.camera.distance}, ${resizes} canvas resizes`);
+    if (s1.camera.distance !== s0.camera.distance || s1.camera.yaw !== s0.camera.yaw)
+      await fail('the camera was reset while the replay played: ' + JSON.stringify([s0.camera, s1.camera]));
     await page.locator('#play').click();
     await page.waitForTimeout(400);
     const paused = (await status()).replay;
@@ -236,14 +250,18 @@ const expected = [
   // with a capped device pixel ratio (3, capped at 2) are not CSS pixels: a
   // wrong scale picks a block up and to the left, or nothing. Re-opening the
   // demo before each probe selects Msg.period with the camera homed, so every
-  // probe sees the same layout (on a phone, clearing the selection hides the
-  // sheet and re-frames the view). Only points well inside a block are used:
-  // the direct pick must agree 2 CSS pixels either way, so touch rounding at a
-  // block's edge cannot fail the check.
+  // probe sees the same layout. Opening frames the view for the canvas as it is
+  // then, while on a phone the sheet (so the canvas's height) still shows the
+  // previous selection, and a height-only resize keeps the camera: so once the
+  // sheet shows Msg.period, Home frames the view for that shape. Only points
+  // well inside a block are used: the direct pick must agree 2 CSS pixels
+  // either way, so touch rounding at a block's edge cannot fail the check.
   const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
   const reopen = async () => {
     await page.evaluate(() => window.asn1viz.open(2));
     await page.waitForTimeout(400);
+    await page.evaluate(() => window.asn1viz.key(74));  // Home
+    await page.waitForTimeout(100);
     return canvas.boundingBox();
   };
   const pickDirect = (x, y) => page.evaluate(([px, py]) => {
