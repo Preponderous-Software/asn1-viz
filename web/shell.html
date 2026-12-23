@@ -206,8 +206,37 @@
     }
     openSet(i, remember);
   }
+  // Arcade milestones: the real uses of the viewer, each announced once a page
+  // load. Nothing outside the arcade listens. (tests/milestones.cjs runs this block.)
+  // BEGIN milestones
+  const announced = new Set();
+  let lastPick = null, tappedAt = -Infinity;
+  function reached(id) {
+    try {
+      if (announced.has(id) || (window.StrataBench && StrataBench.requested)) return;  // ?bench drives itself
+      announced.add(id);
+      window.dispatchEvent(new CustomEvent('arcade:reached', { detail: id }));
+    } catch (e) {}
+  }
+  // A view the visitor chose with its button (not the one the page reopened).
+  function chose(i) {
+    if (kinds[i] === 'city') reached('opened-city');
+    if (kinds[i] === 'compile') reached('opened-compilation');
+  }
+  // A dataset may open with something already picked, so only a pick that
+  // changes just after a tap on the canvas counts.
+  function milestones(s, now) {
+    if (lastPick !== null && s.selected && s.selected !== lastPick && now - tappedAt < 1500) reached('picked-item');
+    lastPick = s.selected || '';
+    if (s.compare && s.compare.on) reached('compared-traces');
+  }
+  // END milestones
+  canvas.addEventListener('pointerup', () => { tappedAt = performance.now(); });
+
   function openSet(i, remember) {
     if (!api.open(i)) return;
+    lastPick = null;
+    tappedAt = -Infinity;
     document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.set) === i || (i === PKIX_TRACE && b.dataset.set === '5'))));
     document.querySelectorAll('[data-trace]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.trace) === i)));
     document.body.classList.remove('strips', 'city', 'compile');
@@ -222,6 +251,7 @@
   function refresh() {
     if (!api) return;
     const s = JSON.parse(api.status());
+    milestones(s, performance.now());
     selected.textContent = s.selected ? 'selected: ' + s.selected : '';
     if (s.replay) {
       // The range follows the playhead, except while a finger or the mouse holds it.
@@ -291,8 +321,14 @@
       setInterval(refresh, 200);
     },
   };
-  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => choose(Number(b.dataset.set))));
-  document.querySelectorAll('[data-trace]').forEach(b => b.addEventListener('click', () => choose(Number(b.dataset.trace))));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+    if (api) chose(Number(b.dataset.set));
+    choose(Number(b.dataset.set));
+  }));
+  document.querySelectorAll('[data-trace]').forEach(b => b.addEventListener('click', () => {
+    if (api) chose(Number(b.dataset.trace));
+    choose(Number(b.dataset.trace));
+  }));
   document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => {
     if (api) api.key(Number(b.dataset.key));
     canvas.focus();

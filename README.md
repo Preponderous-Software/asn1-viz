@@ -343,7 +343,9 @@ download.
 The same views on Strata's WebGL 2 backend (Emscripten), with the committed
 datasets built in. Nothing is compiled in the page. Every push to `main`
 deploys it to <https://asn1-viz.play.danielstephenson.dev> (arcade, through
-`browser.yml`).
+`browser.yml`). The page announces `picked-item`, `opened-city`,
+`opened-compilation` and `compared-traces` as `arcade:reached` events, each once
+a page load (`tests/milestones.cjs`); only arcade listens.
 
 | | |
 |---|---|
